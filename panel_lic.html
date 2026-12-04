@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Maestro de Licencias | Multideporte</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+            colors: {
+              esbalir: {
+                azul: '#0047AB',
+                oscuro: '#1E3A8A',
+                mostaza: '#D97706',
+                ambar: '#F59E0B'
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F1F5F9; }
+        #lista-resultados-busqueda {
+            position: absolute; top: 100%; left: 0; right: 148px;
+            background: white; border: 1px solid #E2E8F0;
+            border-radius: 0 0 12px 12px; max-height: 220px; overflow-y: auto;
+            z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: none;
+        }
+        .item-res-busqueda { padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #F1F5F9; font-size: 0.8rem; }
+        .item-res-busqueda:hover { background: #eff6ff; color: #0047AB; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 antialiased p-4 sm:p-6" oncontextmenu="return false">
+
+    <div class="max-w-2xl mx-auto w-full my-auto py-6">
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 rounded-2xl bg-esbalir-oscuro flex items-center justify-center text-white shadow-lg mx-auto mb-3 border-b-4 border-esbalir-mostaza">
+                <i class="fas fa-key text-2xl"></i>
+            </div>
+            <h1 class="text-2xl font-black text-esbalir-oscuro uppercase tracking-tight">Panel Maestro de Licencias</h1>
+            <p class="text-xs font-bold text-esbalir-mostaza uppercase tracking-widest mt-1">Central Multideporte + Supabase por Equipo</p>
+        </div>
+
+        <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-200/80 space-y-6">
+            <!-- BUSCADOR -->
+            <div class="relative">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Buscar Licencia / Equipo Existente</label>
+                <div class="flex gap-2">
+                    <input type="text" id="busquedaInput" placeholder="Ej: ESB-01, Baloncesto, Voleibol..." autocomplete="off" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none">
+                    <button id="btnBuscarManual" type="button" class="px-5 py-3 bg-esbalir-oscuro hover:bg-blue-950 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition flex items-center gap-2 cursor-pointer">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+                <div id="lista-resultados-busqueda"></div>
+            </div>
+
+            <div class="text-center">
+                <button id="btnNuevo" type="button" class="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold rounded-xl text-xs uppercase tracking-wider transition cursor-pointer">
+                    <i class="fas fa-plus-circle mr-1"></i> Nueva Licencia
+                </button>
+            </div>
+
+            <hr class="border-slate-200">
+
+            <!-- DATOS DEL CLIENTE -->
+            <div class="space-y-4">
+                <h3 class="text-xs font-black uppercase tracking-wider text-esbalir-oscuro flex items-center gap-2">
+                    <i class="fas fa-id-card text-esbalir-mostaza"></i> Datos de la Licencia
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">ID / Código Único de Licencia</label>
+                        <input type="text" id="empresaID" placeholder="Ej: ESBALIR-01" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Deporte</label>
+                        <input type="text" id="deporte" list="listaDeportes" placeholder="Ej: Baloncesto, Voleibol, Fútbol..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none">
+                        <datalist id="listaDeportes">
+                            <option value="Baloncesto">
+                            <option value="Voleibol">
+                            <option value="Fútbol">
+                            <option value="Fútbol Sala">
+                            <option value="Béisbol">
+                            <option value="Softbol">
+                            <option value="Natación">
+                            <option value="Atletismo">
+                        </datalist>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nombre del Equipo / Cliente</label>
+                        <input type="text" id="nombreEmpresa" placeholder="Ej: Esbalir Central" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Límite de Dispositivos</label>
+                        <select id="limite" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none">
+                            <option value="1">1 Dispositivo</option>
+                            <option value="2">2 Dispositivos</option>
+                            <option value="3" selected>3 Dispositivos</option>
+                            <option value="5">5 Dispositivos</option>
+                            <option value="10">10 Dispositivos</option>
+                            <option value="Ilimitado">Ilimitado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- PROYECTO SUPABASE DEL EQUIPO -->
+                <div class="pt-2">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-esbalir-oscuro mb-3 flex items-center gap-2">
+                        <i class="fas fa-database text-esbalir-mostaza"></i> Proyecto Supabase del Equipo
+                    </h3>
+                    <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Supabase URL del Equipo</label>
+                            <input type="text" id="supaUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-700 focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Supabase Key del Equipo</label>
+                            <input type="text" id="supaKey" placeholder="eyJhbGciOi... o sb_publishable_..." class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-700 focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Bucket de Fotos del Equipo</label>
+                            <input type="text" id="supaBucket" placeholder="Ej: atletasesbalir1" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-700 focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btnGuardar" type="button" class="w-full py-4 px-4 bg-esbalir-mostaza hover:bg-amber-600 text-white font-black rounded-xl shadow-lg transition text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fas fa-save"></i> Guardar y Generar Código
+            </button>
+            <div id="status" class="text-center font-bold text-xs text-emerald-600 min-h-[1rem]"></div>
+
+            <!-- TOKEN RESULTADO -->
+            <div id="resultBox" class="hidden p-4 bg-slate-50 border border-slate-200 rounded-2xl relative">
+                <button type="button" onclick="copiarToken()" class="absolute right-4 top-4 bg-esbalir-oscuro hover:bg-blue-950 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition cursor-pointer">Copiar</button>
+                <p class="text-xs font-bold text-slate-700 mb-2"><i class="fas fa-key text-esbalir-mostaza"></i> Código de Licencia Generado</p>
+                <textarea id="tokenResult" readonly class="w-full h-24 bg-white border border-slate-200 rounded-xl p-2.5 font-mono text-[11px] text-slate-700 resize-none outline-none"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+        // PROYECTO CENTRAL EXCLUSIVO DE LICENCIAS
+        const LICENCIAS_SUPA_URL = "https://fudwgwxtpvmtsthptbts.supabase.co";
+        const LICENCIAS_SUPA_KEY = "sb_publishable_maa8DtIhdcnW0u0G8sxU2w_-lMCOV_P";
+
+        const supaLicencias = createClient(LICENCIAS_SUPA_URL, LICENCIAS_SUPA_KEY);
+        let cacheLicencias = [];
+
+        async function cargarCacheLicencias() {
+            try {
+                const { data, error } = await supaLicencias.from('licencias').select('*');
+                if (error) throw error;
+                cacheLicencias = data || [];
+            } catch (e) {
+                console.error("Error cargando licencias:", e);
+            }
+        }
+        cargarCacheLicencias();
+
+        const inputBusqueda = document.getElementById('busquedaInput');
+        const listaResultados = document.getElementById('lista-resultados-busqueda');
+
+        function renderResultados(filtrados) {
+            if (filtrados.length > 0) {
+                listaResultados.style.display = 'block';
+                listaResultados.innerHTML = filtrados.map(emp => `
+                    <div class="item-res-busqueda" onclick="window.seleccionarLicencia('${emp.id}')">
+                        <strong>${emp.nombre || 'Sin Nombre'}</strong> <span class="text-amber-700 font-bold">(${emp.deporte || 'General'})</span><br>
+                        <small class="text-slate-500">ID: ${emp.id} | Límite: ${emp.limite_dispositivos || '3'}</small>
+                    </div>
+                `).join('');
+            } else {
+                listaResultados.style.display = 'block';
+                listaResultados.innerHTML = `<div class="p-3 text-slate-400 text-xs">No se encontraron licencias.</div>`;
+            }
+        }
+
+        inputBusqueda.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            if (!term) { listaResultados.style.display = 'none'; return; }
+            const filtrados = cacheLicencias.filter(emp =>
+                (emp.nombre && emp.nombre.toLowerCase().includes(term)) ||
+                (emp.id && emp.id.toLowerCase().includes(term)) ||
+                (emp.deporte && emp.deporte.toLowerCase().includes(term))
+            );
+            renderResultados(filtrados);
+        });
+
+        document.getElementById('btnBuscarManual').addEventListener('click', () => {
+            const term = inputBusqueda.value.toLowerCase().trim();
+            const filtrados = term
+                ? cacheLicencias.filter(emp =>
+                    (emp.nombre && emp.nombre.toLowerCase().includes(term)) ||
+                    (emp.id && emp.id.toLowerCase().includes(term)) ||
+                    (emp.deporte && emp.deporte.toLowerCase().includes(term))
+                  )
+                : cacheLicencias;
+            renderResultados(filtrados);
+        });
+
+        window.seleccionarLicencia = (id) => {
+            listaResultados.style.display = 'none';
+            inputBusqueda.value = id;
+            const emp = cacheLicencias.find(x => x.id === id);
+            if (!emp) return alert("Licencia no encontrada.");
+
+            document.getElementById('empresaID').value = emp.id;
+            document.getElementById('deporte').value = emp.deporte || "";
+            document.getElementById('nombreEmpresa').value = emp.nombre || "";
+            document.getElementById('limite').value = emp.limite_dispositivos || "3";
+            document.getElementById('supaUrl').value = emp.supabase_url || "";
+            document.getElementById('supaKey').value = emp.supabase_key || "";
+            document.getElementById('supaBucket').value = emp.bucket || "";
+
+            if (emp.licencia_token) {
+                document.getElementById('tokenResult').value = emp.licencia_token;
+                document.getElementById('resultBox').classList.remove('hidden');
+            }
+            document.getElementById('status').innerText = "✅ Licencia cargada desde el proyecto central.";
+        };
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.relative')) listaResultados.style.display = 'none';
+        });
+
+        document.getElementById('btnNuevo').addEventListener('click', () => {
+            document.getElementById('empresaID').value = "";
+            document.getElementById('deporte').value = "";
+            document.getElementById('nombreEmpresa').value = "";
+            document.getElementById('limite').value = "3";
+            document.getElementById('supaUrl').value = "";
+            document.getElementById('supaKey').value = "";
+            document.getElementById('supaBucket').value = "";
+            document.getElementById('resultBox').classList.add('hidden');
+            inputBusqueda.value = "";
+            document.getElementById('status').innerText = "✨ Ingresa los datos para generar una nueva licencia.";
+        });
+
+        document.getElementById('btnGuardar').addEventListener('click', async () => {
+            const id = document.getElementById('empresaID').value.trim().toUpperCase();
+            const deporte = document.getElementById('deporte').value.trim();
+            const nombre = document.getElementById('nombreEmpresa').value.trim();
+            const limite = document.getElementById('limite').value;
+            const supaUrl = document.getElementById('supaUrl').value.trim();
+            const supaKey = document.getElementById('supaKey').value.trim();
+            const supaBucket = document.getElementById('supaBucket').value.trim();
+
+            if (!id || !nombre || !deporte) {
+                return alert("El ID de Licencia, el Deporte y el Nombre del Equipo son obligatorios.");
+            }
+            if (!supaUrl || !supaKey) {
+                return alert("Debes ingresar la Supabase URL y Key del proyecto del equipo.");
+            }
+
+            const tokenData = {
+                clubId: id,
+                clubNombre: nombre,
+                deporte: deporte,
+                limite: limite,
+                supabaseUrl: supaUrl,
+                supabaseKey: supaKey,
+                bucket: supaBucket || 'atletasesbalir1'
+            };
+            const tokenBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(tokenData))));
+
+            const datosGuardar = {
+                id: id,
+                deporte: deporte,
+                nombre: nombre,
+                limite_dispositivos: limite,
+                supabase_url: supaUrl,
+                supabase_key: supaKey,
+                bucket: supaBucket || 'atletasesbalir1',
+                licencia_token: tokenBase64,
+                activa: true,
+                updated_at: new Date().toISOString()
+            };
+
+            const btn = document.getElementById('btnGuardar');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Guardando...`;
+
+            try {
+                const { error } = await supaLicencias.from('licencias').upsert(datosGuardar);
+                if (error) throw error;
+
+                await cargarCacheLicencias();
+                document.getElementById('tokenResult').value = tokenBase64;
+                document.getElementById('resultBox').classList.remove('hidden');
+                document.getElementById('status').innerText = "🚀 ¡Licencia guardada y código generado!";
+            } catch (err) {
+                alert("Error al guardar licencia: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-save"></i> Guardar y Generar Código`;
+            }
+        });
+
+        window.copiarToken = function() {
+            const copyText = document.getElementById("tokenResult");
+            copyText.select();
+            navigator.clipboard.writeText(copyText.value);
+            alert("¡Código de licencia copiado!");
+        };
+    </script>
+</body>
+</html>
