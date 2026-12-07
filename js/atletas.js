@@ -1,27 +1,73 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const _0xa = i => document.getElementById(i); 
+const _0xa = i => document.getElementById(i);
 let _aL = [];
 let ordenActual = { columna: 'nombre', ascendente: true };
 
-const empresaID = (localStorage.getItem('youcontrol_empresa_id') || '').trim();
-const clubNombre = localStorage.getItem('control_voley_club_nombre') || empresaID || 'CLUB VOLEY';
+// Leer configuración dinámica guardada al activar la licencia en You Control Deportivo
+let supaConfig = {};
+try {
+    const rawSupaConfig = localStorage.getItem('ycd_supa_config');
+    if (rawSupaConfig) {
+        supaConfig = JSON.parse(rawSupaConfig);
+    }
+} catch (e) {
+    console.warn("No se pudo parsear ycd_supa_config:", e);
+}
 
-let supaUrl = localStorage.getItem('control_voley_supa_url');
-let supaKey = localStorage.getItem('control_voley_supa_key');
-let supaBucket = localStorage.getItem('control_voley_supa_bucket') || empresaID.toLowerCase();
+const licenciaValidada = localStorage.getItem('ycd_licencia_validada');
+const empresaID = (
+    localStorage.getItem('ycd_club_id') ||
+    supaConfig.clubId ||
+    localStorage.getItem('youcontrol_empresa_id') ||
+    ''
+).trim();
+
+const clubNombre = (
+    localStorage.getItem('ycd_club_nombre') ||
+    supaConfig.clubNombre ||
+    localStorage.getItem('control_voley_club_nombre') ||
+    empresaID ||
+    'CLUB DEPORTIVO'
+).trim();
+
+const deporteClub = (
+    localStorage.getItem('ycd_deporte') ||
+    supaConfig.deporte ||
+    ''
+).trim();
+
+let supaUrl = (
+    supaConfig.supabaseUrl ||
+    localStorage.getItem('control_voley_supa_url') ||
+    ''
+).trim();
+
+let supaKey = (
+    supaConfig.supabaseKey ||
+    localStorage.getItem('control_voley_supa_key') ||
+    ''
+).trim();
+
+let supaBucket = (
+    supaConfig.bucket ||
+    localStorage.getItem('control_voley_supa_bucket') ||
+    empresaID.toLowerCase() ||
+    'atletas'
+).trim();
 
 if (supaUrl) supaUrl = supaUrl.replace(/[\[\]]/g, '').trim();
 if (supaKey) supaKey = supaKey.replace(/[\[\]]/g, '').trim();
 
-if (!empresaID || !supaUrl || !supaKey) {
+if (!empresaID || !supaUrl || !supaKey || (licenciaValidada !== null && licenciaValidada !== 'true')) {
     alert("SESIÓN NO AUTORIZADA O CREDENCIALES DE SUPABASE FALTANTES. POR FAVOR, ACTIVE EL SISTEMA NUEVAMENTE.");
-    window.location.href = 'index.html';
+    window.location.replace('index.html');
 }
 
 const userEmailEl = _0xa('userEmail');
 if (userEmailEl) {
-    userEmailEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span> CLUB: ${clubNombre.toUpperCase()}`;
+    const etiquetaDeporte = deporteClub ? ` · ${deporteClub.toUpperCase()}` : '';
+    userEmailEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span> CLUB: ${clubNombre.toUpperCase()}${etiquetaDeporte}`;
 }
 
 const supabase = createClient(supaUrl, supaKey);
@@ -144,7 +190,7 @@ if (aForm) {
                 fechaNacimiento: fechaNacVal ? fechaNacVal : null,
                 sede: sedeAtleta,
                 sede_club: sedeClubManual,
-                estatus: estatusAtleta, 
+                estatus: estatusAtleta,
                 categoria: _0xa('categoria').value.toUpperCase(),
                 genero: _0xa('genero') ? _0xa('genero').value.toUpperCase() : '',
                 nroCamiseta: _0xa('nroCamiseta').value.trim(),
@@ -193,13 +239,13 @@ if (aForm) {
 }
 
 function renderTable(arr) {
-  const tb = _0xa('nTB'); 
+  const tb = _0xa('nTB');
   if (!tb) return;
   tb.innerHTML = '';
   
-  if (!arr.length) { 
-      tb.innerHTML = '<tr><td colspan="7" class="text-center py-10 text-slate-400 italic font-semibold">NO HAY ATLETAS REGISTRADOS EN ESTE CLUB.</td></tr>'; 
-      return; 
+  if (!arr.length) {
+      tb.innerHTML = '<tr><td colspan="7" class="text-center py-10 text-slate-400 italic font-semibold">NO HAY ATLETAS REGISTRADOS EN ESTE CLUB.</td></tr>';
+      return;
   }
 
   arr.forEach(k => {
@@ -218,13 +264,13 @@ function renderTable(arr) {
 
     let estatusBadge = `<span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-lg font-bold text-[10px] border border-emerald-200">ACTIVO</span>`;
     if (estatusVal === 'INACTIVO') {
-        estatusBadge = `<span class="px-2 py-0.5 bg-amber-50 text-amber-700 rounded-lg font-bold text-[10px] border border-emerald-200">INACTIVO</span>`;
+        estatusBadge = `<span class="px-2 py-0.5 bg-amber-50 text-amber-700 rounded-lg font-bold text-[10px] border border-amber-200">INACTIVO</span>`;
     } else if (estatusVal === 'RETIRADO') {
         estatusBadge = `<span class="px-2 py-0.5 bg-rose-50 text-rose-700 rounded-lg font-bold text-[10px] border border-rose-200">RETIRADO</span>`;
     }
 
-    const avatar = foto 
-      ? `<img src="${foto}" class="w-10 h-10 rounded-full object-cover shadow-sm border border-brand-cyan">` 
+    const avatar = foto
+      ? `<img src="${foto}" class="w-10 h-10 rounded-full object-cover shadow-sm border border-brand-cyan">`
       : `<div class="w-10 h-10 rounded-full bg-brand-50 text-brand-electric flex items-center font-black justify-center text-xs border border-brand-electric/20">${(nombre[0]||'')+(apellido[0]||'')}</div>`;
 
     tr.innerHTML = `
@@ -257,23 +303,21 @@ window.filterNomina = () => {
   const f = _aL.filter(x => {
     const coincideSede = (sedeFiltro === 'todos' || x.sede === sedeFiltro);
     
-    // Normalizamos todos los campos para que la búsqueda ignore tildes y acentos
     const nom = normalizarTexto((x.nombre || '') + ' ' + (x.apellido || ''));
     const ci = normalizarTexto(x.cedulaIdentidad || '');
     const rep = normalizarTexto(x.nombreRepresentante || '');
     const sedeClubTexto = normalizarTexto(x.sede_club || x.sedeClub || '');
     const estatusTexto = normalizarTexto(x.estatus || '');
     
-    const coincideTexto = nom.includes(textoBuscado) || 
-                          ci.includes(textoBuscado) || 
-                          rep.includes(textoBuscado) || 
-                          sedeClubTexto.includes(textoBuscado) || 
+    const coincideTexto = nom.includes(textoBuscado) ||
+                          ci.includes(textoBuscado) ||
+                          rep.includes(textoBuscado) ||
+                          sedeClubTexto.includes(textoBuscado) ||
                           estatusTexto.includes(textoBuscado);
                           
     return coincideSede && coincideTexto;
   });
 
-  // Aplicar ordenamiento dinámico
   f.sort((a, b) => {
     let valorA = "";
     let valorB = "";
@@ -356,9 +400,9 @@ window.deleteAtleta = async (id) => {
       const { error } = await supabase.from('atletas').delete().eq('id', id);
       if (error) throw error;
       cargarAtletas();
-    } catch (e) { 
-      console.error(e); 
-      alert('ERROR AL ELIMINAR: ' + e.message); 
+    } catch (e) {
+      console.error(e);
+      alert('ERROR AL ELIMINAR: ' + e.message);
     }
   }
 };
