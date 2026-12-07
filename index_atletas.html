@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control Voley | Gestión de Atletas</title>
+    <title>YOU CONTROL DEPORTIVO | Gestión de Atletas</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -70,32 +70,46 @@
             cursor: pointer;
         }
     </style>
+    <script>
+      (function () {
+        const validada = localStorage.getItem('ycd_licencia_validada');
+        const clubId = localStorage.getItem('ycd_club_id');
+        if (validada !== 'true' || !clubId) {
+          window.location.replace('index.html');
+        }
+      })();
+    </script>
 </head>
 <body class="bg-sports-pattern min-h-screen flex flex-col justify-between text-slate-800 antialiased p-3 sm:p-6" oncontextmenu="return false">
 
     <div class="max-w-6xl mx-auto w-full space-y-6">
         
-        <!-- BOTÓN VOLVER Y CORREO/ESTADO -->
-        <div class="flex items-center justify-between">
+        <!-- BOTÓN VOLVER Y ESTADO DEL CLUB -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
             <a href="index_menu.html" class="px-4 py-2 bg-white/80 hover:bg-white text-slate-700 rounded-xl font-bold text-xs shadow-sm flex items-center gap-2 transition border border-slate-200">
                 <i class="fas fa-arrow-left"></i> Volver al Menú
             </a>
-            <span id="userEmail" class="text-xs font-bold text-slate-500">
-                <span class="w-2 h-2 rounded-full bg-amber-500 inline-block animate-pulse"></span> Cargando club...
-            </span>
+            <div class="flex items-center gap-2">
+                <span id="deporteBadgeAtletas" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-black uppercase">
+                    <i class="fas fa-trophy mr-1"></i> <span id="deporteAtletasTexto">DEPORTE</span>
+                </span>
+                <span id="userEmail" class="text-xs font-bold text-slate-600">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Cargando club...
+                </span>
+            </div>
         </div>
 
         <!-- BANNER SUPERIOR CON GLOW Y DEGRADADO -->
         <div class="banner-glow mb-2">
             <div class="rounded-3xl overflow-hidden shadow-2xl relative border border-white/60 bg-slate-950">
-                <img src="img/banner.png" alt="Control Voley Banner" class="w-full h-36 sm:h-44 object-cover opacity-80" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?q=80&w=1600&auto=format&fit=crop'">
+                <img src="img/banner.png" alt="You Control Deportivo Banner" class="w-full h-36 sm:h-44 object-cover opacity-80" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?q=80&w=1600&auto=format&fit=crop'">
                 
                 <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent flex flex-col justify-center px-6 sm:px-10">
                     <span class="text-sky-400 text-xs font-extrabold uppercase tracking-widest flex items-center gap-2 mb-1">
-                        <i class="fas fa-users-gear"></i> Módulo de Gestión
+                        <i class="fas fa-users-gear"></i> You Control Deportivo · <span id="bannerDeporte">DEPORTE</span>
                     </span>
                     <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight">
-                        Gestión de Atletas <span class="text-[10px] bg-brand-electric text-white px-2 py-0.5 rounded-md font-bold ml-1">PRO</span>
+                        Gestión de Atletas <span id="bannerClubTag" class="text-[10px] bg-brand-electric text-white px-2 py-0.5 rounded-md font-bold ml-1 uppercase">CLUB</span>
                     </h1>
                     <p class="text-slate-300 text-xs sm:text-sm mt-1 font-medium">
                         Administración, nómina oficial y estatus operativo de atletas.
@@ -295,11 +309,22 @@
         </div>
     </div>
 
-    <script type="module" src="js/atletas.js"></script>
     <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const clubNombre = localStorage.getItem('ycd_club_nombre') || 'Club Activo';
+            const deporte = localStorage.getItem('ycd_deporte') || 'Deporte';
+            const clubId = localStorage.getItem('ycd_club_id') || '';
+
+            document.getElementById('userEmail').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> ${clubNombre}${clubId ? ` (${clubId})` : ''}`;
+            document.getElementById('deporteAtletasTexto').textContent = deporte.toUpperCase();
+            document.getElementById('bannerDeporte').textContent = deporte.toUpperCase();
+            document.getElementById('bannerClubTag').textContent = clubNombre;
+        });
+
         window.verFicha = function(id) {
             window.location.href = `index_ficha.html?id=${id}`;
         };
     </script>
+    <script type="module" src="js/atletas.js"></script>
 </body>
 </html>
