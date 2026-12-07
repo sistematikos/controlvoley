@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>YOU CONTROL DEPORTIVO | Panel de Administración</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+            colors: {
+              brand: {
+                50: '#f0f6ff', 100: '#e0edff', 500: '#0066ff', 600: '#0052cc', 700: '#003db3',
+                electric: '#0055FF', cyan: '#00D2FF', dark: '#030B1E'
+              }
+            },
+            boxShadow: {
+              'electric': '0 10px 30px -5px rgba(0, 85, 255, 0.3)',
+              'glow-cyan': '0 0 20px rgba(0, 210, 255, 0.4)',
+              'glass': '0 20px 40px rgba(0, 31, 63, 0.05)',
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; }
+        .bg-sports-pattern { background-color: #F1F5F9; background-image: radial-gradient(at 0% 0%, rgba(0, 85, 255, 0.08) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(0, 210, 255, 0.08) 0px, transparent 50%); }
+        .glass-card { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.85); }
+        .navbar-sistema { background: #030B1E; width: 100%; position: sticky; top: 0; z-index: 1000; }
+        .nav-container { width: 92%; max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; height: 70px; }
+        .btn-regresar { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.15); padding: 8px 16px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+        .btn-regresar:hover { background: rgba(0, 85, 255, 0.2); color: #00D2FF; }
+        .main-wrapper { max-width: 1150px; width: 92%; margin: 30px auto; flex-grow: 1; display: flex; flex-direction: column; gap: 24px; }
+        .tool-card { background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(226, 232, 240, 0.85); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+    </style>
+</head>
+<body class="bg-sports-pattern min-h-screen flex flex-col justify-between antialiased text-slate-800" oncontextmenu="return false">
+
+    <nav class="navbar-sistema border-b border-white/10">
+        <div class="nav-container">
+            <a href="index_menu.html" class="btn-regresar"><i class="fas fa-arrow-left"></i> Regresar al Menú</a>
+            <a href="panel_admin.html" class="text-white font-extrabold flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-electric to-brand-cyan flex items-center justify-center text-white"><i class="fas fa-trophy text-xs"></i></div>
+                <span>YOU CONTROL DEPORTIVO <span class="text-brand-cyan text-xs px-2 py-0.5 bg-brand-cyan/10 rounded-full">ADMIN</span></span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <div class="glass-card p-6 rounded-2xl border-l-4 border-l-brand-electric shadow-sm flex flex-wrap justify-between items-center gap-3">
+            <div>
+                <h1 class="text-xl font-black text-slate-900 flex items-center gap-2"><i class="fas fa-sliders text-brand-electric"></i> Panel de Administración y Licencias</h1>
+                <p class="text-xs text-slate-500 font-semibold mt-1">Visualiza todas las licencias activas, deportes, equipos registrados y estado del portal.</p>
+            </div>
+            <span class="bg-brand-50 text-brand-electric px-3.5 py-1.5 rounded-xl text-xs font-black border border-brand-electric/20"><i class="fas fa-shield-halved"></i> Staff</span>
+        </div>
+
+        <div class="glass-card p-6 rounded-2xl shadow-sm border border-slate-200/80">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                <div>
+                    <h2 class="text-lg font-black text-slate-900"><i class="fas fa-database text-brand-electric"></i> Auditoría de Licencias y Clubes</h2>
+                    <p class="text-xs text-slate-500 font-semibold mt-1">Haz clic en el estado de la licencia o del portal para cambiarlo al instante.</p>
+                </div>
+                <div class="flex items-center gap-2.5 w-full md:w-auto">
+                    <input type="text" id="buscar-club-tech" placeholder="Buscar club, ID o deporte..." class="w-full md:w-72 px-3 py-2.5 border border-slate-200 rounded-xl text-xs outline-none bg-white font-medium">
+                    <button id="btn-recargar-clubes" type="button" class="bg-slate-100 text-slate-700 border border-slate-200 p-2.5 rounded-xl text-xs font-bold hover:bg-slate-200 cursor-pointer"><i class="fas fa-rotate"></i></button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200/80 rounded-xl bg-white shadow-sm">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 text-xs font-black uppercase border-b border-slate-200">
+                            <th class="p-3.5">ID Licencia</th>
+                            <th class="p-3.5">Club / Equipo</th>
+                            <th class="p-3.5">Deporte</th>
+                            <th class="p-3.5 text-center">Dispositivos</th>
+                            <th class="p-3.5 text-center">Portal Público</th>
+                            <th class="p-3.5 text-center">Estado Licencia</th>
+                            <th class="p-3.5 text-center">Serial</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-clubes-registrados" class="text-xs divide-y divide-slate-100 font-medium">
+                        <tr><td colspan="7" class="text-center py-10 text-slate-400"><i class="fas fa-spinner fa-spin mr-2 text-brand-electric"></i> Cargando licencias...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-4 text-right"><span id="total-clubes-count" class="text-xs text-slate-500 font-bold">Total: 0</span></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="tool-card">
+                <div>
+                    <div class="w-12 h-12 bg-brand-50 text-brand-electric rounded-2xl flex items-center justify-center text-xl mb-4"><i class="fas fa-globe"></i></div>
+                    <h3 class="font-black text-slate-900 text-base mb-1">Ver Portal Público</h3>
+                    <p class="text-xs text-slate-500 font-semibold mb-6">Prueba el enlace de inscripción para representantes.</p>
+                </div>
+                <a href="public_registro.html" target="_blank" class="w-full bg-brand-electric text-white text-center py-3 rounded-xl text-xs font-black hover:bg-brand-600"><i class="fas fa-external-link-alt"></i> Ver Formulario</a>
+            </div>
+            <div class="tool-card">
+                <div>
+                    <div class="w-12 h-12 bg-cyan-50 text-cyan-700 rounded-2xl flex items-center justify-center text-xl mb-4"><i class="fas fa-id-card"></i></div>
+                    <h3 class="font-black text-slate-900 text-base mb-1">Generador de Licencias</h3>
+                    <p class="text-xs text-slate-500 font-semibold mb-6">Crea o edita licencias y tokens multiclub.</p>
+                </div>
+                <a href="panel_lic.html" class="w-full bg-cyan-700 text-white text-center py-3 rounded-xl text-xs font-black hover:bg-cyan-800"><i class="fas fa-key"></i> Ir a Panel de Licencias</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="w-full bg-white border-t border-slate-200/80 py-6 text-center text-xs text-slate-500 font-semibold mt-12">
+        <p>&copy; 2026 You Control Deportivo — Desarrollado por Sistematikos</p>
+    </footer>
+
+    <script type="module">
+        window.addEventListener('keydown', function(e) {
+            if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) || (e.ctrlKey && e.keyCode == 85)) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+        // PROYECTO CENTRAL DE LICENCIAS
+        const MASTER_SUPA_URL = "https://fudwgwxtpvmtsthptbts.supabase.co";
+        const MASTER_SUPA_KEY = "sb_publishable_maa8DtIhdcnW0u0G8sxU2w_-lMCOV_P";
+
+        const supabaseMaster = createClient(MASTER_SUPA_URL, MASTER_SUPA_KEY);
+        let listaClubesMaster = [];
+
+        async function cargarClubesMaster() {
+            const tbody = document.getElementById('tabla-clubes-registrados');
+            if (!tbody) return;
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10 text-slate-400"><i class="fas fa-spinner fa-spin mr-2 text-brand-electric"></i> Cargando licencias...</td></tr>`;
+
+            try {
+                const { data, error } = await supabaseMaster
+                    .from('licencias')
+                    .select('*')
+                    .order('updated_at', { ascending: false });
+
+                if (error) throw error;
+                listaClubesMaster = data || [];
+                renderizarTablaClubes(listaClubesMaster);
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10 text-rose-600 font-bold">Error: ${err.message}</td></tr>`;
+            }
+        }
+
+        function renderizarTablaClubes(lista) {
+            const tbody = document.getElementById('tabla-clubes-registrados');
+            const totalCount = document.getElementById('total-clubes-count');
+            if (!tbody) return;
+
+            if (totalCount) totalCount.innerText = `Total licencias registradas: ${lista.length}`;
+            if (lista.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10 text-slate-400 italic">No hay licencias registradas.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = lista.map(item => {
+                const nombreClub = item.nombre || 'Club Deportivo';
+                const idLicencia = item.id || 'N/A';
+                const deporte = item.deporte || 'General';
+                const equiposCount = Array.isArray(item.equipos) ? item.equipos.length : 0;
+                const limVal = item.limite_dispositivos || 3;
+                const estaAbierto = item.portal_abierto === true;
+                const estaActiva = item.activa !== false;
+
+                const btnPortalStatus = estaAbierto
+                    ? `<button type="button" onclick="window.togglePortalClub('${idLicencia}', false)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-black px-3 py-1.5 rounded-full border border-emerald-300 transition cursor-pointer flex items-center gap-1.5 mx-auto"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> ABIERTO</button>`
+                    : `<button type="button" onclick="window.togglePortalClub('${idLicencia}', true)" class="bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-black px-3 py-1.5 rounded-full border border-rose-300 transition cursor-pointer flex items-center gap-1.5 mx-auto"><span class="w-2 h-2 rounded-full bg-rose-500"></span> CERRADO</button>`;
+
+                const btnLicenciaStatus = estaActiva
+                    ? `<button type="button" onclick="window.toggleLicenciaActiva('${idLicencia}', false)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full border border-emerald-200 transition cursor-pointer">ACTIVA</button>`
+                    : `<button type="button" onclick="window.toggleLicenciaActiva('${idLicencia}', true)" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full border border-rose-200 transition cursor-pointer">INACTIVA</button>`;
+
+                const btnCopiar = item.licencia_token
+                    ? `<button type="button" onclick="window.copiarTokenFila('${idLicencia}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 transition cursor-pointer"><i class="fas fa-copy"></i> Copiar</button>`
+                    : `<span class="text-slate-400 text-[10px]">—</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-3.5 font-mono font-bold text-brand-electric">${idLicencia}</td>
+                        <td class="p-3.5 font-bold text-slate-900">${nombreClub}</td>
+                        <td class="p-3.5"><span class="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase">${deporte}</span></td>
+                        <td class="p-3.5 text-center text-slate-800 font-black">${equiposCount} / ${limVal}</td>
+                        <td class="p-3.5 text-center">${btnPortalStatus}</td>
+                        <td class="p-3.5 text-center">${btnLicenciaStatus}</td>
+                        <td class="p-3.5 text-center">${btnCopiar}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.togglePortalClub = async (clubId, nuevoEstado) => {
+            try {
+                const { error } = await supabaseMaster
+                    .from('licencias')
+                    .update({ portal_abierto: nuevoEstado, updated_at: new Date().toISOString() })
+                    .eq('id', clubId);
+                if (error) throw error;
+
+                const idx = listaClubesMaster.findIndex(c => c.id === clubId);
+                if (idx !== -1) listaClubesMaster[idx].portal_abierto = nuevoEstado;
+                localStorage.setItem('portal_actualizado_trigger', Date.now());
+                renderizarTablaClubes(listaClubesMaster);
+            } catch (err) {
+                alert("Error al actualizar el portal: " + err.message);
+            }
+        };
+
+        window.toggleLicenciaActiva = async (clubId, nuevoEstado) => {
+            try {
+                const { error } = await supabaseMaster
+                    .from('licencias')
+                    .update({ activa: nuevoEstado, updated_at: new Date().toISOString() })
+                    .eq('id', clubId);
+                if (error) throw error;
+
+                const idx = listaClubesMaster.findIndex(c => c.id === clubId);
+                if (idx !== -1) listaClubesMaster[idx].activa = nuevoEstado;
+                renderizarTablaClubes(listaClubesMaster);
+            } catch (err) {
+                alert("Error al actualizar el estado de la licencia: " + err.message);
+            }
+        };
+
+        window.copiarTokenFila = (clubId) => {
+            const item = listaClubesMaster.find(c => c.id === clubId);
+            if (!item || !item.licencia_token) return;
+            navigator.clipboard.writeText(item.licencia_token);
+            alert(`Token de ${item.nombre || clubId} copiado al portapapeles.`);
+        };
+
+        document.getElementById('buscar-club-tech')?.addEventListener('input', (ev) => {
+            const criterio = ev.target.value.toLowerCase().trim();
+            const filtrados = listaClubesMaster.filter(item =>
+                (item.id || '').toLowerCase().includes(criterio) ||
+                (item.nombre || '').toLowerCase().includes(criterio) ||
+                (item.deporte || '').toLowerCase().includes(criterio)
+            );
+            renderizarTablaClubes(filtrados);
+        });
+
+        document.getElementById('btn-recargar-clubes')?.addEventListener('click', cargarClubesMaster);
+        cargarClubesMaster();
+    </script>
+</body>
+</html>
